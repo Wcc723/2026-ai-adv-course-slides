@@ -87,6 +87,22 @@ const publicCourses: Course[] = [
       '從基礎 SubAgent、Ultra Code、Loop Engineering、Remote Agent 到 Hermes Agent',
     series: '獨立課程',
   },
+  {
+    id: 'cloudflare-setup',
+    title: '手把手帶你學會 Cloudflare－課前準備',
+    path: '/bonus-cloudflare/setup',
+    description:
+      '上課前先裝好 Node.js、Git 與 GitHub CLI 並驗證，再申請 Cloudflare 帳號；Mac／Windows 都有',
+    series: '加碼課',
+  },
+  {
+    id: 'cloudflare-course',
+    title: '手把手帶你學會 Cloudflare',
+    path: '/bonus-cloudflare/course',
+    description:
+      '前後端觀念、Cloudflare 的服務，請 AI 做網站並部署，再加上 D1、R2 與 Google 登入',
+    series: '加碼課',
+  },
 ];
 
 /** 首頁與課程選單看到的清單。對外版就是 `publicCourses` 本身 */
