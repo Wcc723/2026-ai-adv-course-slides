@@ -1,19 +1,6 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { CHIP, CHIP_OFF, LABEL, TERM_BTN, TONE_CARD, TONE_SOLID, useCopy, useTyper } from '../shared/kit';
-import {
-  CheckMark,
-  CopyButton,
-  HexNum,
-  MockTag,
-  OsSwitch,
-  OsTag,
-  Sticker,
-  TermBadge,
-  TermCmd,
-  TermOut,
-  TermWindow,
-} from '../shared/kit-ui';
-import { useOs, type Os } from '../shared/os-store';
+import { useEffect, useState, type ReactNode } from 'react';
+import { CHIP, CHIP_OFF, LABEL, TONE_SOLID, useCopy } from '../shared/kit';
+import { CheckMark, HexNum, MockTag, Sticker } from '../shared/kit-ui';
 import { ShotCarousel, type Shot } from '../shared/shot-carousel';
 import deploy1 from './images/deploy-1.webp';
 import deploy2 from './images/deploy-2.webp';
@@ -25,11 +12,12 @@ import deploy6 from './images/deploy-6.webp';
 /* ══════════════════════════════════════════════════════════════
  * 〈手把手帶你學會 Cloudflare〉第三站：動手做（第 21–23 頁）
  *
- *   EnvCheckDemo         確認工具都裝好了（新頁，取代來源的「安裝 Node.js（Mac · nvm）」）
+ *   EnvCheckDemo         確認工具都裝好了：一段提示詞，交給 Codex 或 Claude Code 檢查
  *   PromptGeneratorDemo  請 AI 建構一個網站：只問一題的提示詞產生器
  *   DeployCarouselDemo   丟上 Cloudflare：六張步驟截圖輪播（shared 的 ShotCarousel）
  *
  * 三頁都是 bare，根容器 `h-[800px] w-full max-w-[1820px]`。
+ * 接在第 23 頁後面的「線上 Q&A」（第 24 頁）在 ./demos-qa.tsx。
  *
  * ──────────────────────────────────────────────────────────────
  * 內容來源與改動（查證日 2026-12-13）
@@ -37,22 +25,21 @@ import deploy6 from './images/deploy-6.webp';
  * 來源：六角內部教育訓練〈Cloudflare 入門〉demos-handson.tsx（貼紙風、只有 macOS）。
  *
  * EnvCheckDemo（第 21 頁）
- *   - 安裝 Node.js 整段移到〈課前準備〉，這裡只「確認裝好了」：node -v、npm -v、
- *     git --version、gh auth status 四行。終端機依 Mac／Windows 換標題與提示字元。
- *   - 版本：Node.js 26 LTS v26.15.0、npm 11.21.3；Wrangler 4.173 需要 Node ≥ 22.19.0，
- *     所以及格線寫「22.19 以上」。git 的版本字串：Mac 是 Command Line Tools 附的
- *     git version 2.54.0 (Apple Git-157)（研究時的本機實測，學員的數字會不同），
- *     Windows 是 Git for Windows 2.56.1(2) 的 git version 2.56.1.windows.2。
- *   - gh auth status 的輸出照 gh 2.102.0 本機實測的格式，帳號換成 your-name，
- *     拿掉最後一行 Token scopes（各版本預設 scope 不一樣，不寫死）。
- *   - 「沒看到的話」連回〈課前準備〉：5 Node.js、6 Git、7 gh 安裝、8 gh 登入、10 檢查器。
- *     連結開新分頁（target=_blank），學員不會丟掉這份簡報看到的位置。
- *   - Windows 補充：npm 被執行原則擋下（「因為這個系統上已停用指令碼執行」）→
- *     Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned，要輸入 Y
- *     （預設是 N，只按 Enter 等於取消），不需要系統管理員，立即生效；
- *     裝完東西要開新的 PowerShell 視窗才抓得到（開新分頁不算）。
- *   - 「一次打完」用分號：node -v; npm -v; git --version; gh auth status。
- *     Windows PowerShell 5.1 不支援 &&，分號在 zsh 與 PowerShell 都能用。
+ *   - 安裝 Node.js 整段移到〈課前準備〉，這裡只「確認裝好了」。
+ *   - 2026-12-18 講師：「直接提供一個提示詞，讓同學可以複製到 AI Agent，讓 AI Agent 幫忙確認就好了」。
+ *     原本的四顆指令鈕＋假終端機＋對答案＋依 Mac／Windows 分開的修法整頁拿掉
+ *     （舊版在 git 歷史的 84699d5），換成一段提示詞。
+ *   - 檢查的四項＝第 22 頁提示詞第一條寫的前提：Node.js 22.19 以上（Wrangler 4.173 的 engines）、
+ *     npm、Git、gh 已登入。Wrangler 本身第三站用不到（部署是 Cloudflare 後台自己跑），不放。
+ *   - 不分 Mac／Windows：AI 自己看得出是哪一種，提示詞裡不用寫，這頁也就不放 OsSwitch。
+ *   - 寫法照〈課前準備〉prompts.ts 的 verifyPrompt：指令用反引號、「只檢查，不要安裝或修改」、
+ *     gh 不要顯示 token、用表格回報。講師原則（2026-12-14）：只寫要做什麼與預期結果，不寫理由。
+ *   - 示意表格的數字沿用舊版的研究值（Node.js 26 LTS v26.15.0、npm 11.21.3、Mac 的 git 2.54.0），
+ *     學員的數字會不同，所以貼了「示意畫面」。
+ *   - 「有沒過的」連回〈課前準備〉：5 Node.js、6 Git、7 gh 安裝、8 gh 登入，開新分頁
+ *     （target=_blank），學員不會丟掉這份簡報看到的位置。
+ *   - 還沒裝 Codex／Claude Code：直接放兩個桌面 App 的下載頁（〈課前準備〉第 10 頁同一組，
+ *     查證日 2026-12-13）。那一頁的下載連結只在「交給 AI 檢查」模式看得到，所以不連過去。
  *
  * PromptGeneratorDemo（第 22 頁）
  *   - 照來源的極簡版：只問一題「想做什麼」，其他需求寫死。
@@ -81,10 +68,10 @@ import deploy6 from './images/deploy-6.webp';
  * ──────────────────────────────────────────────────────────────
  * 待講師實測
  * ──────────────────────────────────────────────────────────────
- *   - 新的提示詞還沒有實際貼給 Codex／Claude Code 跑過：AI 會不會照做 @1、會不會用 gh
+ *   - 第 21 頁的檢查提示詞還沒有實際貼給 Codex／Claude Code 跑過：會不會真的只檢查不安裝、
+ *     是不是用表格回報、Windows 上 npm 被執行原則擋下時會不會照實回報。
+ *   - 第 22 頁的提示詞還沒有實際貼給 Codex／Claude Code 跑過：AI 會不會照做 @1、會不會用 gh
  *     建 private repository、最後給的組建／部署命令是不是 npm run build／npx wrangler deploy。
- *   - Windows 的「無法辨識 'node' 詞彙…」繁中字樣只核對過搜尋摘要；「已停用指令碼執行」
- *     那句有打開頁面核對。
  *   - 六張部署截圖是 2026-07 的後台，沒有重拍；deploy-5 的兩個開關看起來是灰的，
  *     沒確認 workers.dev 網址是不是預設就開；「造訪」鈕在哪一個分頁沒確認。
  *   - 第 3 步 tip「專案名稱要跟 wrangler.jsonc 的 name 一樣」沿用來源第二份簡報的講法，沒有重新查證。
@@ -93,7 +80,7 @@ import deploy6 from './images/deploy-6.webp';
  * ──────────────────────────────────────────────────────────────
  * 用色與浮水印
  * ──────────────────────────────────────────────────────────────
- *   第 21 頁 acid（選中、連結）＋ teal（✓ 跑過、終端機的「對了」章）；blue 只給 OsSwitch／OsTag。
+ *   第 21 頁 acid（複製鈕、課前準備連結）＋ teal（示意表格的通過、已複製）。
  *   第 22 頁 acid（選中的點子、複製鈕、剛改到的那一行）＋ teal（上鎖需求的 ✓、已複製）。
  *   第 23 頁 acid（ShotCarousel 的標記與號碼）＋ amber（ShotCarousel 的 tip），自己加的東西不再用別的色。
  *   公開版浮水印在根容器右上角：三頁最上面都是一條 h-12 的說明列，右側 220px 留空，
@@ -101,7 +88,7 @@ import deploy6 from './images/deploy-6.webp';
  * ══════════════════════════════════════════════════════════════ */
 
 /** 〈課前準備〉的頁碼（1 起算，對應 ?s=N） */
-const SETUP_PAGE = { node: 5, git: 6, ghInstall: 7, ghLogin: 8, verify: 10, cfReady: 12 } as const;
+const SETUP_PAGE = { node: 5, git: 6, ghInstall: 7, ghLogin: 8, cfReady: 12 } as const;
 
 function setupHref(page: number) {
   return `#/bonus-cloudflare/setup?s=${page}`;
@@ -127,458 +114,209 @@ function TopBar({ children }: { children: ReactNode }) {
 }
 
 /* ══════════════════════════════════════════════════════════════
- * EnvCheckDemo — 確認工具都裝好了
+ * EnvCheckDemo — 確認工具都裝好了（交給 AI 檢查）
  *
- * 左：四顆指令鈕 ＋ 假終端機。點一顆就用 useTyper 打出來、再印出輸出；
- *     「一次跑完」依序跑還沒跑過的。終端機底板是 TermWindow（bg-paper 近黑），
- *     裡面只放 ink 系的字，「對了」用 TermBadge 實心章標。
- * 右：「看到這些就對了」檢查清單 ＋ 目前選中那一行的「沒看到的話」修法。
+ * 左：提示詞（看到的字＝複製的字）＋ 它要執行指令時你要做的事
+ * 右：貼到哪裡 ／ 跑完會看到（示意表格）／ 有沒過的（連回〈課前準備〉）
  *
  * 高度預算（800）：說明列 48 ＋ 20 ＋ 主體 732
- *   左 732 ＝ 指令鈕 84 ＋ 16 ＋ 終端機 560 ＋ 16 ＋ 一次打完 56。
- *        終端機內容最多 13 行 × 28 ＝ 364（node 2、npm 2、git 2、gh 6、提示字元 1），
- *        加標題列 48、上下 32，共 444。
- *   右 732 ＝ 檢查清單 ≈ 273 ＋ 16 ＋ 修法卡 ≈ 443。修法卡最多三條（gh），
- *        每條 ≈ 108（錯誤訊息一行 30 ＋ 6 ＋ 說明兩行 52 ＋ 上下 20），三條 ＋ 間距 ＋ 標題 ≈ 420。
- *        錯誤訊息一律截成一行（後面用「…」），寬度 664px 的 17px 等寬字約 60 字。
+ *   左：提示詞卡撐滿（標題列 72 ＋ 上下 56 ＋ 7 行 × 46 ＋ 段落間距 20 ≈ 470，多的是提示詞框的留白）
+ *       ＋ 16 ＋ 底下的提醒卡（三行）≈ 140。
+ *       提示詞 30px：最長一行約 820px，文字欄寬約 1116 − 64 ＝ 1052，每一行都不會折。
+ *   右（680）：貼到哪裡 ≈ 180 ＋ 跑完會看到 ≈ 328 ＋ 有沒過的（撐滿，需要 ≈ 150）＋ 間距 32。
+ *       「貼到哪裡」每一列都要一行放得下（App 名稱欄 140 ＋ 路徑約 430），
+ *       四顆課前準備連結要一排放得下（約 600 ／ 可用 630）。第一版右欄 600 寬，兩者都折行，
+ *       「有沒過的」被擠出卡片 24px（稽核腳本量不到 overflow: visible，是另外量出來的）。
+ *
+ * 提醒卡（講師審查後補，2026-12-18）：
+ *   - 不寫「不會改你的電腦」這種保證（還沒實測，而且會讓學員不看就按允許），改成教他哪些按允許、哪些按拒絕。
+ *   - 最常見的假警報：App 在裝 Node.js 之前就開著，AI 會回報找不到 node。照〈課前準備〉的
+ *     AGENT_REOPEN：完全結束 App（Mac ⌘Q；Windows 在右下角通知區域按右鍵結束），重開後開新對話。
  * ══════════════════════════════════════════════════════════════ */
 
-type CheckId = 'node' | 'npm' | 'git' | 'gh';
-
-interface Fix {
-  /** 學員看到的東西：終端機印出的原文（raw），或一句描述 */
-  see: string;
-  raw?: boolean;
-  /** 怎麼做 */
-  todo: string;
-  /** 連到〈課前準備〉第幾頁 */
-  page?: number;
-  /** 要貼的指令（附複製鈕） */
-  copy?: string;
-}
-
-interface Check {
-  id: CheckId;
-  cmd: string;
-  label: string;
-  out: Record<Os, string[]>;
-  /** 第幾行輸出旁邊蓋「✓ 對了」 */
-  hit: number;
-  /** 檢查清單：看到這個就對了 */
-  expect: string;
-  expectNote: string;
-  fixes: Record<Os, Fix[]>;
-}
-
-const EXEC_POLICY = 'Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned';
-const ALL_IN_ONE = 'node -v; npm -v; git --version; gh auth status';
-
-/** Windows PowerShell 找不到指令時的紅字（只取開頭，畫面放得下一行） */
-function notFoundWin(name: string) {
-  return `${name} : 無法辨識 '${name}' 詞彙是否為 Cmdlet…`;
-}
-
-const NODE_TOO_OLD: Fix = {
-  see: '版本比 v22.19 舊，例如 v20.x、v22.12',
-  todo: 'Wrangler 需要 22.19 以上，照課前準備裝 Node.js 26（LTS）。',
-  page: SETUP_PAGE.node,
-};
-
-const NUMBER_DIFFERS: Fix = {
-  see: '數字跟這裡不一樣',
-  todo: '沒關係，有印出「數字.數字.數字」就是裝好了。',
-};
-
-const GH_NOT_LOGGED_IN: Fix = {
-  see: 'You are not logged into any GitHub hosts.',
-  raw: true,
-  todo: '還沒登入：照課前準備跑 gh auth login，用瀏覽器授權。',
-  page: SETUP_PAGE.ghLogin,
-};
-
-const GH_WRONG_ACCOUNT: Fix = {
-  see: 'Logged in 後面不是你的帳號',
-  todo: '先打 gh auth logout 登出，再照課前準備重新登入。',
-  page: SETUP_PAGE.ghLogin,
-};
-
-const CHECKS: Check[] = [
-  {
-    id: 'node',
-    cmd: 'node -v',
-    label: 'Node.js 的版本',
-    out: { mac: ['v26.15.0'], win: ['v26.15.0'] },
-    hit: 0,
-    expect: 'v26.15.0',
-    expectNote: '22.19 以上都可以',
-    fixes: {
-      mac: [
-        {
-          see: 'zsh: command not found: node',
-          raw: true,
-          todo: '把終端機整個關掉（⌘Q）再打開，重打一次。還是一樣就照課前準備用 nvm 重裝。',
-          page: SETUP_PAGE.node,
-        },
-        NODE_TOO_OLD,
-      ],
-      win: [
-        {
-          see: notFoundWin('node'),
-          raw: true,
-          todo: '把 PowerShell 視窗整個關掉，開一個新的（開新分頁不算）。還是一樣就照課前準備重裝。',
-          page: SETUP_PAGE.node,
-        },
-        NODE_TOO_OLD,
-      ],
-    },
-  },
-  {
-    id: 'npm',
-    cmd: 'npm -v',
-    label: 'npm 的版本',
-    out: { mac: ['11.21.3'], win: ['11.21.3'] },
-    hit: 0,
-    expect: '11.21.3',
-    expectNote: '有版本號就對了',
-    fixes: {
-      mac: [
-        {
-          see: 'zsh: command not found: npm',
-          raw: true,
-          todo: 'npm 是跟著 Node.js 一起裝的。node -v 也不行的話，照課前準備裝 Node.js。',
-          page: SETUP_PAGE.node,
-        },
-        NUMBER_DIFFERS,
-      ],
-      win: [
-        {
-          see: 'npm : 因為這個系統上已停用指令碼執行…',
-          raw: true,
-          todo: '貼上這行，問你要不要變更時輸入 Y 再按 Enter（只按 Enter 等於取消）。只改你自己的帳號，不需要系統管理員。',
-          copy: EXEC_POLICY,
-        },
-        NUMBER_DIFFERS,
-      ],
-    },
-  },
-  {
-    id: 'git',
-    cmd: 'git --version',
-    label: 'Git 的版本',
-    out: { mac: ['git version 2.54.0 (Apple Git-157)'], win: ['git version 2.56.1.windows.2'] },
-    hit: 0,
-    expect: 'git version 2.…',
-    expectNote: '數字不一樣沒關係',
-    fixes: {
-      mac: [
-        {
-          see: 'xcode-select: note: No developer tools were found…',
-          raw: true,
-          todo: '同時會跳出安裝視窗：按「安裝」（不要按「取得 Xcode」），跑完再打一次。',
-          page: SETUP_PAGE.git,
-        },
-      ],
-      win: [
-        {
-          see: notFoundWin('git'),
-          raw: true,
-          todo: '先開一個新的 PowerShell 視窗再試。還是一樣，照課前準備用 winget 安裝 Git。',
-          page: SETUP_PAGE.git,
-        },
-      ],
-    },
-  },
-  {
-    id: 'gh',
-    cmd: 'gh auth status',
-    label: 'GitHub 登入了沒',
-    out: {
-      mac: [
-        'github.com',
-        '  ✓ Logged in to github.com account your-name (keyring)',
-        '  - Active account: true',
-        '  - Git operations protocol: https',
-        '  - Token: gho_************************************',
-      ],
-      win: [
-        'github.com',
-        '  ✓ Logged in to github.com account your-name (keyring)',
-        '  - Active account: true',
-        '  - Git operations protocol: https',
-        '  - Token: gho_************************************',
-      ],
-    },
-    hit: 1,
-    expect: 'Logged in',
-    expectNote: '後面是你的帳號',
-    fixes: {
-      mac: [
-        GH_NOT_LOGGED_IN,
-        {
-          see: 'zsh: command not found: gh',
-          raw: true,
-          todo: 'gh 還沒裝好，照課前準備安裝。',
-          page: SETUP_PAGE.ghInstall,
-        },
-        GH_WRONG_ACCOUNT,
-      ],
-      win: [
-        GH_NOT_LOGGED_IN,
-        {
-          see: notFoundWin('gh'),
-          raw: true,
-          todo: '先開一個新的 PowerShell 視窗再試；還是一樣，照課前準備安裝 gh。',
-          page: SETUP_PAGE.ghInstall,
-        },
-        GH_WRONG_ACCOUNT,
-      ],
-    },
-  },
+/** 檢查用的提示詞：一行一個元素，空字串是段落間距。指令用反引號，畫面上顯示成等寬字的小框 */
+const CHECK_PROMPT = [
+  '請幫我確認這台電腦的開發環境準備好了沒。',
+  '只檢查，不要安裝或修改任何東西：',
+  '1. `node -v`：v22.19.0 以上',
+  '2. `npm -v`：有版本號',
+  '3. `git --version`：有版本號',
+  '4. `gh auth status`：已登入 GitHub（不要顯示 token）',
+  '',
+  '用表格回報每一項有沒有通過，沒通過的告訴我要做什麼。',
 ];
 
-const CHECK: Record<CheckId, Check> = {
-  node: CHECKS[0],
-  npm: CHECKS[1],
-  git: CHECKS[2],
-  gh: CHECKS[3],
-};
+/** 複製出去的字：跟畫面同一份資料，保留反引號（AI 最熟的「這是指令」寫法） */
+const CHECK_PROMPT_TEXT = CHECK_PROMPT.join('\n');
 
-/** 深底終端機標題列上的按鈕；停用時換成 line 字，不用 opacity */
-const TERM_BTN_SAFE = `${TERM_BTN} disabled:cursor-default disabled:border-ink/20 disabled:text-line disabled:hover:bg-transparent`;
+/** 貼到哪裡：[App › 分頁，要選的設定]，下載頁跟〈課前準備〉第 10 頁同一組 */
+const AGENT_WHERE: readonly { name: string; path: string; download: string }[] = [
+  { name: 'Codex', path: 'ChatGPT App › Codex，Work in 選 This computer', download: 'https://chatgpt.com/download' },
+  { name: 'Claude Code', path: 'Claude App › Code，環境選 Local', download: 'https://claude.com/download' },
+];
 
-/** 實心 teal 的小勾（跑過了） */
-function DoneDot() {
-  return (
-    <span className="grid size-[26px] shrink-0 place-items-center rounded-full bg-teal text-on-accent">
-      <CheckMark size={14} />
-    </span>
+/** 示意表格：AI 回報長這樣（數字是研究時的值，學員的會不同） */
+const SAMPLE_RESULT: readonly { item: string; value: string }[] = [
+  { item: 'Node.js', value: 'v26.15.0' },
+  { item: 'npm', value: '11.21.3' },
+  { item: 'Git', value: '2.54.0' },
+  { item: 'GitHub 登入', value: '已登入 your-name' },
+];
+
+const REINSTALL: readonly { label: string; page: number }[] = [
+  { label: 'Node.js', page: SETUP_PAGE.node },
+  { label: 'Git', page: SETUP_PAGE.git },
+  { label: '安裝 gh', page: SETUP_PAGE.ghInstall },
+  { label: '登入 gh', page: SETUP_PAGE.ghLogin },
+];
+
+/**
+ * 句子裡用反引號標起來的指令顯示成等寬字的小框，反引號本身不顯示。
+ * Avenir Next 的兩個連字號會黏成一條（--version 看起來像 –version），學員照著看會看錯。
+ */
+function InlineCode({ text }: { text: string }) {
+  return text.split(/`([^`]+)`/).map((part, index) =>
+    index % 2 === 1 ? (
+      <code key={index} className="mx-1 rounded-md bg-panel px-2 font-mono text-[0.9em] [font-variant-ligatures:none]">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
   );
 }
 
+/** 提醒卡裡的指令：等寬字，關掉連字（--version 才不會黏成一條） */
+function Cmd({ children }: { children: ReactNode }) {
+  return <code className="font-mono text-[0.9em] [font-variant-ligatures:none]">{children}</code>;
+}
+
 export function EnvCheckDemo() {
-  const [os] = useOs();
-  const [ran, setRan] = useState<CheckId[]>([]);
-  const [active, setActive] = useState<CheckId>('node');
-  const [current, setCurrent] = useState<CheckId | null>(null);
-  const typer = useTyper(45);
-  const busy = current !== null;
-  const pending = CHECKS.filter((item) => !ran.includes(item.id)).map((item) => item.id);
-  const check = CHECK[active];
-
-  /** 依序打出 queue 裡的指令，每打完一行就印出輸出、再打下一行 */
-  function typeQueue(queue: CheckId[]) {
-    const [head, ...rest] = queue;
-    if (!head) return;
-    setActive(head);
-    setCurrent(head);
-    typer.start(CHECK[head].cmd, () => {
-      setRan((prev) => (prev.includes(head) ? prev : [...prev, head]));
-      setCurrent(null);
-      typeQueue(rest);
-    });
-  }
-
-  const run = (id: CheckId) => {
-    setActive(id);
-    if (busy || ran.includes(id)) return;
-    typeQueue([id]);
-  };
-
-  const runAll = () => {
-    if (busy) return;
-    typeQueue(pending);
-  };
-
-  const clear = () => {
-    typer.reset();
-    setCurrent(null);
-    setRan([]);
-  };
+  const { status, copy } = useCopy(2400);
 
   return (
     <div className="flex h-[800px] w-full max-w-[1820px] flex-col gap-5">
       <TopBar>
-        <OsSwitch />
         <p className="min-w-0 text-[21px] text-paper">
-          {os === 'mac' ? (
-            <>
-              打開<b>「終端機」</b>，一行一行打（或點下面的指令），跟右邊對答案 👉
-            </>
-          ) : (
-            <>
-              打開 <b>PowerShell</b>，一行一行打（或點下面的指令），跟右邊對答案。剛裝完東西？
-              <b>開一個新視窗</b>再打 👉
-            </>
-          )}
+          📋 複製提示詞，貼給 <b>Codex</b> 或 <b>Claude Code</b>，請它幫你確認工具都裝好了。
+          <span className="text-muted">聊天視窗版的 ChatGPT／Claude 碰不到你的電腦，做不到。</span>
         </p>
       </TopBar>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_736px] gap-6">
-        {/* 左：指令鈕 ＋ 終端機 */}
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_680px] gap-6">
+        {/* 左：提示詞 ＋ 它要執行指令時 */}
         <div className="flex min-h-0 flex-col gap-4">
-          <div className="grid shrink-0 grid-cols-4 gap-3">
-            {CHECKS.map((item) => {
-              const on = item.id === active;
-              const done = ran.includes(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => run(item.id)}
-                  className={`flex h-[84px] min-w-0 flex-col justify-center gap-1 rounded-xl px-4 text-left transition-colors duration-200 ${
-                    on ? TONE_CARD.acid : 'border border-line border-l-[6px] border-l-line bg-panel hover:border-faint'
-                  }`}
-                >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    {done ? <DoneDot /> : <span className="size-[26px] shrink-0 rounded-full border border-faint" />}
-                    <code className="min-w-0 truncate font-mono text-[20px] font-semibold text-paper [font-variant-ligatures:none]">
-                      {item.cmd}
-                    </code>
-                  </span>
-                  <span className="truncate pl-9 text-[17px] text-muted">{done ? '跑過了，對一下答案' : item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <TermWindow
-            os={os}
-            className="flex-1"
-            right={
-              <>
-                <MockTag>✏️ 示意畫面</MockTag>
-                <button type="button" onClick={runAll} disabled={busy || pending.length === 0} className={TERM_BTN_SAFE}>
-                  一次跑完
-                </button>
-                <button type="button" onClick={clear} disabled={!busy && ran.length === 0} className={TERM_BTN_SAFE}>
-                  清除
-                </button>
-              </>
-            }
-          >
-            {!busy && ran.length === 0 && <TermOut dim>（點上面的指令，這裡會一個字一個字打出來）</TermOut>}
-            {ran.map((id) => {
-              const item = CHECK[id];
-              return (
-                <Fragment key={id}>
-                  <TermCmd os={os}>{item.cmd}</TermCmd>
-                  {item.out[os].map((line, index) => (
-                    <TermOut key={line}>
-                      {line}
-                      {index === item.hit && (
-                        <span className="ml-3 align-middle">
-                          <TermBadge tone="teal">✓ 對了</TermBadge>
-                        </span>
-                      )}
-                    </TermOut>
-                  ))}
-                </Fragment>
-              );
-            })}
-            {busy ? (
-              <TermCmd os={os} cursor>
-                {typer.typed}
-              </TermCmd>
-            ) : (
-              <TermCmd os={os} cursor />
-            )}
-          </TermWindow>
-
-          <div className="flex h-14 shrink-0 items-center gap-3">
-            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-line bg-ink-soft py-1.5 pr-1.5 pl-4">
-              <span className="shrink-0 text-[17px] font-semibold text-muted">一次打完</span>
-              <code className="min-w-0 flex-1 truncate font-mono text-[19px] text-paper [font-variant-ligatures:none]">
-                {ALL_IN_ONE}
-              </code>
-              <CopyButton text={ALL_IN_ONE} className="h-10" />
+          <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line">
+            <div className="flex h-[72px] shrink-0 items-center gap-4 border-b border-line bg-panel pr-3 pl-7">
+              <span className={LABEL}>交給 AI 的提示詞</span>
+              <span className="min-w-0 truncate text-[19px] text-muted">畫面上的字 ＝ 複製出去的字</span>
+              <button
+                type="button"
+                onClick={() => copy(CHECK_PROMPT_TEXT)}
+                className={`ml-auto inline-flex h-[52px] min-w-[210px] shrink-0 items-center justify-center gap-2 rounded-full border px-6 text-[21px] font-semibold transition-colors duration-200 ${
+                  status === 'copied' ? TONE_SOLID.teal : 'border-acid bg-acid text-on-accent hover:border-paper hover:bg-paper'
+                }`}
+              >
+                {status === 'copied' ? '已複製' : status === 'failed' ? '請手動複製' : '複製提示詞'}
+              </button>
             </div>
-            <SetupLink page={SETUP_PAGE.verify} label="貼進課前準備的檢查器" />
-          </div>
-        </div>
-
-        {/* 右：檢查清單 ＋ 沒看到的話 */}
-        <div className="flex min-h-0 flex-col gap-4">
-          <section className="shrink-0 rounded-2xl border border-line bg-panel px-5 py-4">
-            <div className="mb-2.5 flex items-center justify-between">
-              <p className="text-[21px] font-semibold text-paper">✅ 看到這些就對了</p>
-              <span className="text-[17px] text-muted">跑過 {ran.length} / 4</span>
+            <div className="flex min-h-0 flex-1 flex-col bg-ink-soft px-8 py-7 text-[30px] leading-[46px] text-paper">
+              {CHECK_PROMPT.map((line, index) =>
+                line === '' ? (
+                  <div key={index} className="h-5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <p key={index}>
+                    <InlineCode text={line} />
+                  </p>
+                ),
+              )}
             </div>
-            <ul className="flex flex-col gap-1.5">
-              {CHECKS.map((item) => {
-                const on = item.id === active;
-                const done = ran.includes(item.id);
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => setActive(item.id)}
-                      className={`flex h-[46px] w-full items-center gap-3 rounded-lg px-3 text-left transition-colors duration-200 ${
-                        on ? TONE_CARD.acid : 'border border-transparent border-l-[6px] border-l-transparent hover:bg-panel-lift'
-                      }`}
-                    >
-                      {done ? <DoneDot /> : <span className="size-[26px] shrink-0 rounded-full border border-faint" />}
-                      <code className="w-[160px] shrink-0 font-mono text-[18px] text-paper [font-variant-ligatures:none]">
-                        {item.cmd}
-                      </code>
-                      <code className="shrink-0 font-mono text-[18px] font-semibold text-paper">{item.expect}</code>
-                      <span className="min-w-0 truncate text-[17px] text-muted">{item.expectNote}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
           </section>
 
-          <section className="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl border border-line bg-panel px-5 py-4">
-            <div className="flex items-center gap-3">
-              <p className="text-[21px] font-semibold text-paper">🔧 沒看到的話</p>
-              <code className="rounded-md border border-line bg-ink-soft px-2 font-mono text-[18px] leading-[30px] text-paper [font-variant-ligatures:none]">
-                {check.cmd}
-              </code>
-              <OsTag os={os} className="ml-auto" />
+          <section className="flex shrink-0 items-center gap-5 rounded-2xl border border-line bg-panel px-6 py-4">
+            <Sticker name="codex-mode" size={72} alt="" />
+            <div className="flex min-w-0 flex-col gap-1 text-[21px] leading-snug text-paper">
+              <p>
+                🙋 它要執行指令時會先問你：查版本的（<Cmd>node -v</Cmd>、<Cmd>git --version</Cmd> 這類）按允許
+              </p>
+              <p>🔒 要安裝、修改設定或刪東西的，按拒絕</p>
+              <p>
+                🔁 說找不到 node：先完全結束 App，重開後開新對話再貼一次
+                <span className="block pl-[1.6em] text-[19px] text-muted">Mac 按 ⌘Q；Windows 在右下角通知區域按右鍵結束</span>
+              </p>
             </div>
-            <ul key={`${active}-${os}`} className="slide-enter flex flex-col gap-2.5">
-              {check.fixes[os].map((fix) => (
-                <FixItem key={fix.see} fix={fix} />
+          </section>
+        </div>
+
+        {/* 右：貼到哪裡、跑完會看到、有沒過的 */}
+        <div className="flex min-h-0 flex-col gap-4">
+          <section className="flex shrink-0 flex-col gap-2.5 rounded-2xl border border-line bg-panel px-6 py-4">
+            <span className={LABEL}>貼到哪裡</span>
+            <ul className="flex flex-col gap-1.5">
+              {AGENT_WHERE.map((agent) => (
+                <li key={agent.name} className="flex items-baseline gap-3 text-[20px] leading-snug text-paper">
+                  <b className="w-[140px] shrink-0 whitespace-nowrap">{agent.name}</b>
+                  <span className="min-w-0">{agent.path}</span>
+                </li>
               ))}
             </ul>
+            <p className="text-[18px] leading-snug text-muted">
+              還沒裝：
+              {AGENT_WHERE.map((agent, index) => (
+                <span key={agent.name}>
+                  {index > 0 && '、'}
+                  <a
+                    href={agent.download}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-paper underline decoration-line underline-offset-4 hover:decoration-paper"
+                  >
+                    {agent.download.replace('https://', '')}
+                  </a>
+                </span>
+              ))}
+            </p>
+          </section>
+
+          <section className="flex shrink-0 flex-col gap-3 rounded-2xl border border-line bg-panel px-6 py-4">
+            <div className="flex items-center gap-3">
+              <span className={LABEL}>跑完會看到</span>
+              <MockTag className="ml-auto" />
+            </div>
+            <div className="overflow-hidden rounded-xl border border-line">
+              <div className="grid h-9 grid-cols-[170px_minmax(0,1fr)_64px] items-center bg-ink-soft px-4 text-[17px] font-semibold text-muted">
+                <span>項目</span>
+                <span>結果</span>
+                <span className="text-center">通過</span>
+              </div>
+              {SAMPLE_RESULT.map((row) => (
+                <div
+                  key={row.item}
+                  className="grid h-11 grid-cols-[170px_minmax(0,1fr)_64px] items-center border-t border-line-soft px-4 text-[19px] text-paper"
+                >
+                  <span className="font-semibold">{row.item}</span>
+                  <code className="min-w-0 truncate font-mono text-[18px] [font-variant-ligatures:none]">{row.value}</code>
+                  <span className="grid size-[26px] place-items-center justify-self-center rounded-full bg-teal text-on-accent">
+                    <CheckMark size={14} />
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="text-[19px] leading-snug text-paper">四項都通過，就可以到下一頁請 AI 做網站 🎉</p>
+          </section>
+
+          <section className="flex min-h-0 flex-1 flex-col gap-2.5 rounded-2xl border border-line bg-panel px-6 py-4">
+            <span className={LABEL}>有沒過的</span>
+            <p className="text-[20px] leading-snug text-paper">照 AI 說的做；要重裝，回〈課前準備〉：</p>
+            <div className="flex flex-wrap gap-2.5">
+              {REINSTALL.map((item) => (
+                <SetupLink key={item.page} page={item.page} label={`${item.label} 第 ${item.page} 頁`} />
+              ))}
+            </div>
           </section>
         </div>
       </div>
     </div>
-  );
-}
-
-function FixItem({ fix }: { fix: Fix }) {
-  return (
-    <li className="flex flex-col gap-1.5 rounded-xl border border-line-soft bg-panel px-4 py-2.5">
-      {fix.raw ? (
-        <code className="truncate rounded-md bg-ink-soft px-2.5 font-mono text-[17px] leading-[30px] text-paper [font-variant-ligatures:none]">
-          {fix.see}
-        </code>
-      ) : (
-        <p className="text-[19px] leading-[30px] font-semibold text-paper">🤔 {fix.see}</p>
-      )}
-      <div className="flex items-start gap-3">
-        <p className="min-w-0 flex-1 text-[19px] leading-[26px] text-paper">
-          <span aria-hidden="true" className="text-muted">
-            →{' '}
-          </span>
-          {fix.todo}
-        </p>
-        {fix.page !== undefined && <SetupLink page={fix.page} />}
-      </div>
-      {fix.copy && (
-        <div className="flex items-center gap-3 rounded-lg border border-line bg-ink-soft py-1.5 pr-1.5 pl-3">
-          <code className="min-w-0 flex-1 font-mono text-[17px] leading-[24px] break-all text-paper [font-variant-ligatures:none]">
-            {fix.copy}
-          </code>
-          <CopyButton text={fix.copy} className="h-10" />
-        </div>
-      )}
-    </li>
   );
 }
 

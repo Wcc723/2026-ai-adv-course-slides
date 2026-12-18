@@ -988,7 +988,8 @@ export function R2Tab() {
 /* ══════════════════════════════════════════════════════════════
  * TodayDemo — 第三站要做的三件事（第 20 頁）
  *
- * Node.js 的安裝移到〈課前準備〉了，這裡第一件事只是「確認裝好了」。
+ * Node.js 的安裝移到〈課前準備〉了，這裡第一件事只是「確認裝好了」；2026-12-18 起第 21 頁
+ * 改成一段交給 AI 檢查的提示詞，第一張卡的說明跟著改。
  * 沒有互動；三張卡中間兩支箭頭。整頁只有 acid 一支強調色。
  * ══════════════════════════════════════════════════════════════ */
 
@@ -996,7 +997,7 @@ const TODAY: readonly { sticker: StickerName; title: string; sub: ReactNode; tim
   {
     sticker: 'node-install',
     title: '確認工具都裝好',
-    sub: '課前準備做過了：打開終端機（Windows 是 PowerShell），看 node、npm 有沒有版本號',
+    sub: '課前準備做過了：複製一段提示詞，請 Codex 或 Claude Code 幫你檢查一次',
     time: '約 3 分鐘',
   },
   {

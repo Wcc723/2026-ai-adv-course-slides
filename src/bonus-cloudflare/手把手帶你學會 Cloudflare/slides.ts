@@ -22,6 +22,7 @@ import {
   WorkerTab,
 } from './demos-cloudflare';
 import { DeployCarouselDemo, EnvCheckDemo, PromptGeneratorDemo } from './demos-handson';
+import { QaDemo } from './demos-qa';
 import { AuthFlowDemo, AuthFlowNextDemo } from './demos-auth';
 import { ToolsDemo, WranglerInstallDemo } from './demos-tools';
 import { DeployEnvDemo, EnableServicesDemo, GcpSetupDemo } from './demos-console';
@@ -29,11 +30,12 @@ import { OriginsDemo } from './demos-origin';
 import { AuthPromptDemo, DbPromptDemo } from './demos-prompt';
 
 /* ══════════════════════════════════════════════════════════════
- * 加碼課〈手把手帶你學會 Cloudflare〉（36 頁）
+ * 加碼課〈手把手帶你學會 Cloudflare〉（37 頁）
  *
  * 來源：六角內部教育訓練的兩份簡報，合併成一份（2026-12-13）
  *   - 〈Cloudflare 入門〉（24 頁）→ 第 1–23 頁：前後端觀念、Cloudflare 服務、第一個網站上線
- *   - 〈Cloudflare D1、R2 與登入驗證〉（18 頁）→ 第 24–35 頁：D1、R2、Google 登入、部署
+ *   - 〈Cloudflare D1、R2 與登入驗證〉（18 頁）→ 第 25–36 頁：D1、R2、Google 登入、部署
+ *   - 第 24 頁「線上 Q&A」是 2026-12-18 新加的（demos-qa.tsx），後面的頁碼都往後挪一頁
  *   原始碼：/Users/casper/Project/Hexschool/培訓班/六角內部教育訓練/2026-六角內部-課程用互動簡報
  *
  * 合併時的調整：
@@ -45,6 +47,10 @@ import { AuthPromptDemo, DbPromptDemo } from './demos-prompt';
  *   - 原本只有 macOS 的地方都補上 Windows（Mac／Windows 切換，跟〈課前準備〉共用同一個值）
  *   - 提示詞把 `@cloudflare/vite-plugin` 寫死在 v1：v2 在 2026-12-08 變成 npm latest，
  *     改讀 cloudflare.config.ts，而且 Wrangler 不能部署 v2 的組建產物
+ *
+ * 2026-12-18 講師調整：
+ *   - 第 21 頁「確認工具都裝好了」改成一段提示詞，複製給 Codex／Claude Code 幫忙確認
+ *   - 第 23 頁後面加第 24 頁「線上 Q&A」：到 Discord 發問頻道 @ 機器人，重點用紅框框起來
  *
  * 樣式：來源是「Playground 貼紙風」，翻成本 repo 的 technical-editorial，
  * 共用元件在 ../shared/（kit.ts、kit-ui.tsx、shot-carousel.tsx），貼紙圖保留當輕鬆元素。
@@ -212,6 +218,11 @@ export const steps: Step[] = [
     id: 'deploy',
     title: '丟上 Cloudflare',
     body: { kind: 'demo', render: DeployCarouselDemo, bare: true },
+  },
+  {
+    id: 'qa',
+    title: '線上 Q&A：卡住了到 Discord 問',
+    body: { kind: 'demo', render: QaDemo, bare: true },
   },
 
   /* ── 第四站：讓網站記得住資料 ─────────────────────────── */

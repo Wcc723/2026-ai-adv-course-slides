@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 
 /* ══════════════════════════════════════════════════════════════
- * 〈手把手帶你學會 Cloudflare〉— 登入驗證的運作概念圖（第 25、31 頁）
+ * 〈手把手帶你學會 Cloudflare〉— 登入驗證的運作概念圖（第 26、32 頁）
  *
  *   AuthMap  ./demos-auth 的 AuthFlowDemo／AuthFlowNextDemo 共用：
  *            輸入網址之後，中間多了一道 Google 登入
@@ -561,7 +561,7 @@ interface AuthMapProps {
   /** 網路回程那支箭頭旁的字（被擋下時是拒絕的理由） */
   backLabel: string;
   /**
-   * 第 31 頁：Google 與「檢查通行證」各掛一塊「接下來加」。
+   * 第 32 頁：Google 與「檢查通行證」各掛一塊「接下來加」。
    * 不寫「下一步」：同一個畫面的控制列和頁尾已經各有一顆「下一步」按鈕
    */
   nextUp?: boolean;
@@ -717,7 +717,7 @@ export function AuthMap({
         擋下
       </Tag>
 
-      {/* 第 31 頁：接下來要加的兩樣東西（墨色小牌，不借任何角色色） */}
+      {/* 第 32 頁：接下來要加的兩樣東西（墨色小牌，不借任何角色色） */}
       <Tag
         x={194}
         y={392}

@@ -18,10 +18,10 @@ import { useOs, type Os } from '../shared/os-store';
 import type { StickerName } from '../shared/stickers';
 
 /* ══════════════════════════════════════════════════════════════
- * 第四站：接下來會用到的工具（第 26、27 頁）
+ * 第四站：接下來會用到的工具（第 27、28 頁）
  *
- *   ToolsDemo            接下來會用到的工具：Wrangler／D1／R2／Google GCP 四個頁籤（第 26 頁）
- *   WranglerInstallDemo  安裝 Wrangler CLI：五個步驟，學員只要貼一段話、按一次 Authorize（第 27 頁）
+ *   ToolsDemo            接下來會用到的工具：Wrangler／D1／R2／Google GCP 四個頁籤（第 27 頁）
+ *   WranglerInstallDemo  安裝 Wrangler CLI：五個步驟，學員只要貼一段話、按一次 Authorize（第 28 頁）
  *
  * 來源：六角內部教育訓練〈Cloudflare D1、R2 與登入驗證〉的 demos-tools.tsx（第 6、7 頁，
  * 2026-10-13 查證），移植規格見 research/source-deck2.md 第 6、7 頁、§3.5、§4、§5、§10。
@@ -46,8 +46,8 @@ import type { StickerName } from '../shared/stickers';
  * - 樣式翻成本 repo 的 technical-editorial：pop 色、硬邊陰影、bg-dots、HexBadge、歪貼都拿掉；
  *   終端機用 kit-ui 的 TermWindow（bg-paper 近黑底板，裡面只放 ink／ink-soft／line 的字）；
  *   被點名＝TONE_CARD（淡底 ＋ 6px 左粗條）或 TONE_SOLID。
- *   強調色每頁收在兩支：第 26 頁 acid（選中、按鈕、剛加的那一筆）＋ teal（成功、在名單上）；
- *   第 27 頁 acid ＋ blue（blue 本來就是 Mac／Windows 切換與「Windows 補充」的顏色，
+ *   強調色每頁收在兩支：第 27 頁 acid（選中、按鈕、剛加的那一筆）＋ teal（成功、在名單上）；
+ *   第 28 頁 acid ＋ blue（blue 本來就是 Mac／Windows 切換與「Windows 補充」的顏色，
  *   Cloudflare 授權頁的 Authorize 按鈕也是藍色）。失敗狀態用實心墨色章 ＋ ✗，不再加第三支。
  * - 公開版浮水印在舞台右上角：兩頁根容器的右上 200×48 都留空（OsSwitch 放在左上）。
  *
@@ -72,7 +72,7 @@ import type { StickerName } from '../shared/stickers';
  * - Google：「已授權的 JavaScript 來源」照課程截圖上的中文；網址不在名單上是 origin_mismatch；
  *   Sign in with Google 只需要 client_id。外部＋測試中＋只用登入資訊時，任何 Google 帳號都登得進來
  *   （support.google.com/cloud/answer/15549945），所以把關的是 Worker 的允許名單。
- * - workers.dev 網址用「my-app.你的帳號.workers.dev」，授權來源三個跟第 34 頁同一組。
+ * - workers.dev 網址用「my-app.你的帳號.workers.dev」，授權來源三個跟第 35 頁同一組。
  *
  * ──────────────────────────────────────────────────────────────
  * 待講師實測
@@ -236,7 +236,7 @@ function KeepCommands({ text }: { text: string }) {
 }
 
 /* ══════════════════════════════════════════════════════════════
- * ToolsDemo — 接下來會用到的工具（第 26 頁）
+ * ToolsDemo — 接下來會用到的工具（第 27 頁）
  * ══════════════════════════════════════════════════════════════ */
 
 type ToolId = 'wrangler' | 'd1' | 'r2' | 'gcp';
@@ -809,7 +809,7 @@ const ORIGIN_OPTIONS: readonly { id: Origin; text: string }[] = [
   { id: 'out', text: '白名單外的網站' },
 ];
 
-/** 跟第 34 頁同一組：本機兩個（Google 要求 localhost 有沒有 port 都登記）＋ 部署後的 workers.dev */
+/** 跟第 35 頁同一組：本機兩個（Google 要求 localhost 有沒有 port 都登記）＋ 部署後的 workers.dev */
 const ALLOWED = ['http://localhost', 'http://localhost:5173', 'https://my-app.你的帳號.workers.dev'];
 const SITE: Record<Origin, string> = { in: 'https://my-app.你的帳號.workers.dev', out: 'https://fake-app.example.com' };
 
@@ -948,7 +948,7 @@ function GcpFigure() {
 }
 
 /* ══════════════════════════════════════════════════════════════
- * WranglerInstallDemo — 安裝 Wrangler CLI（第 27 頁）
+ * WranglerInstallDemo — 安裝 Wrangler CLI（第 28 頁）
  *
  * 指令全部請 AI 打；學員只要貼一段話，再到瀏覽器按 Authorize（第 4 步）。
  * 左邊五個步驟，每一步標「你」或「AI」；右邊是那一步的示意畫面：

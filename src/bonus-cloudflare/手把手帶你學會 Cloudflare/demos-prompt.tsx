@@ -6,8 +6,8 @@ import { setAnswers, useAnswers, type DataMode, type PromptAnswers } from './pro
 /* ══════════════════════════════════════════════════════════════
  * 〈手把手帶你學會 Cloudflare〉— 兩頁提示詞產生器
  *
- *   DbPromptDemo    第 29 頁  建立第一個有資料庫的應用程式（問三題）
- *   AuthPromptDemo  第 33 頁  請 AI 加入登入功能（接著第 29 頁的答案，再貼 Client ID）
+ *   DbPromptDemo    第 30 頁  建立第一個有資料庫的應用程式（問三題）
+ *   AuthPromptDemo  第 34 頁  請 AI 加入登入功能（接著第 30 頁的答案，再貼 Client ID）
  *
  * 左邊問題、右邊提示詞：畫面上看到的字 ＝ 複製出去的字，改到哪一行就亮哪一行。
  * 兩頁的答案放在 prompt-store.ts（sessionStorage），翻頁、重新整理都還在。
@@ -46,7 +46,7 @@ import { setAnswers, useAnswers, type DataMode, type PromptAnswers } from './pro
  *     壞掉時是關門不是開門
  *   · ALLOWED_EMAILS 只放進 cloudflare() 的 config.vars 給 Worker，**不能**放進 vite 的
  *     define（會被打包進前端的 JS，誰都看得到）；也不寫死在程式碼或 wrangler.jsonc
- *   · 讀不到 ALLOWED_EMAILS 時組建「不」失敗：第 35 頁的部署流程只靠 GOOGLE_CLIENT_ID
+ *   · 讀不到 ALLOWED_EMAILS 時組建「不」失敗：第 36 頁的部署流程只靠 GOOGLE_CLIENT_ID
  *     讓第一次組建失敗，名單空著時網站打得開、只是大家都被擋（403）
  *   · token 無效回 401、不在名單上回 403；前端收到 403 要顯示「沒有使用權限」，不然
  *     「收到 401 就請我重新登入」會讓他一直被叫回登入頁
@@ -66,7 +66,7 @@ import { setAnswers, useAnswers, type DataMode, type PromptAnswers } from './pro
  * ──────────────────────────────────────────────────────────────
  * 待講師實測（沒有實際跑過的）
  * ──────────────────────────────────────────────────────────────
- * 1. 從空資料夾照第 29 頁的提示詞跑一次：vite 8.4 ＋ @cloudflare/vite-plugin@1（1.72.x）＋
+ * 1. 從空資料夾照第 30 頁的提示詞跑一次：vite 8.4 ＋ @cloudflare/vite-plugin@1（1.72.x）＋
  *    wrangler 4.173.1 的 peer 相依有沒有衝突；AI 如果改用 create-cloudflare 建專案，
  *    會不會先裝成 v2（產生 cloudflare.config.ts）。Mac、Windows 各一次。
  * 2. ALLOWED_EMAILS 走 loadEnv → config.vars 進 Worker：GOOGLE_CLIENT_ID 那條路在
@@ -81,10 +81,10 @@ import { setAnswers, useAnswers, type DataMode, type PromptAnswers } from './pro
  * ──────────────────────────────────────────────────────────────
  * 根容器 `h-[800px] w-full max-w-[1820px]`，bare，裡面不能捲動。
  * 右欄提示詞：標題列 48 ＋ 內容 678（上下 12）＋ 底列 72。
- *   第 29 頁：左欄 680、右欄 1112，字 20px／行高 28.4，文字欄寬約 1014。
+ *   第 30 頁：左欄 680、右欄 1112，字 20px／行高 28.4，文字欄寬約 1014。
  *     最長的情況（選了照片、各自分開）估 20 行 ＋ 2 個段落間距 ≈ 610，上限 654。
  *     左欄：標頭 72 ＋ 第 1 題 280 ＋ 第 2、3 題各 122 ＋ 提示 28 ＋ 間距 80 ≈ 704，上限 750。
- *   第 33 頁：左欄 560、右欄 1232，字 19px／行高 26.6，文字欄寬約 1134。
+ *   第 34 頁：左欄 560、右欄 1232，字 19px／行高 26.6，文字欄寬約 1134。
  *     最長的情況（同一份＋照片、貼了 Client ID）估 22 行 ≈ 613，上限 654。
  *     左欄：標頭 64 ＋ 第四站的答案 225 ＋ Client ID 150 ＋ 兩張提醒卡 210 ＋ 間距 64 ≈ 713。
  * 公開版的浮水印在舞台右上角：右欄標題列的字全部靠左，右端 200px 空著，
@@ -166,7 +166,7 @@ function clientIdState(value: string): IdState {
   return /^[0-9A-Za-z-]+\.apps\.googleusercontent\.com$/.test(id) ? 'ok' : 'bad';
 }
 
-/* ── 第 29 頁的提示詞 ───────────────────────────────────── */
+/* ── 第 30 頁的提示詞 ───────────────────────────────────── */
 
 const PHOTO_LINE: Record<'yes' | 'no' | 'unset', string> = {
   yes: '要能上傳照片：用 Wrangler 建立 R2 bucket（一樣加 --binding；名稱只用小寫英文、數字、連字號），照片放 R2、D1 只記檔名，照片透過 Worker 讀出來。',
@@ -234,7 +234,7 @@ function buildDbPrompt({ idea, photo, mode }: PromptAnswers): Line[] {
   ];
 }
 
-/* ── 第 33 頁的提示詞 ───────────────────────────────────── */
+/* ── 第 34 頁的提示詞 ───────────────────────────────────── */
 
 const AUTH_MODE_LINE: Record<DataMode | 'unset', string> = {
   shared: '名單上的人看同一份資料：新增時把 sub 存進 created_by，再記下名字和 email 顯示在畫面上；修改、刪除只限新增的人。',
@@ -349,7 +349,7 @@ interface Option<T> {
 /**
  * 二選一的大按鈕。選中的那顆：TONE_CARD（淡底 ＋ 6px 左粗條）＋ 實心勾勾。
  * 左邊的 padding 跟著邊框補：選中 6px 粗條 ＋ pl-3、沒選 1px ＋ 17px，字才不會跳。
- * compact：只有一行標題、高 48（第 33 頁左欄放不下副標）。
+ * compact：只有一行標題、高 48（第 34 頁左欄放不下副標）。
  */
 function Choice<T extends string | boolean>({
   label,
@@ -426,7 +426,7 @@ function PromptPanel({
   flash: string[];
   note: string;
   hint: [string, string];
-  /** 第 33 頁的提示詞比較長：19px／行高 1.4（第 29 頁 20px／1.42） */
+  /** 第 34 頁的提示詞比較長：19px／行高 1.4（第 30 頁 20px／1.42） */
   dense?: boolean;
 }) {
   const { status, copy } = useCopy();
@@ -489,7 +489,7 @@ function PromptPanel({
 }
 
 /* ══════════════════════════════════════════════════════════════
- * DbPromptDemo — 建立第一個有資料庫的應用程式（第 29 頁）
+ * DbPromptDemo — 建立第一個有資料庫的應用程式（第 30 頁）
  *
  * 三題：想做什麼（點子會順便幫你選好後兩題）、要不要放照片、加上登入後資料怎麼分。
  * 沒選的題目不會卡住：提示詞會改成「我還沒決定，開始前先問我」。
@@ -647,9 +647,9 @@ export function DbPromptDemo() {
 }
 
 /* ══════════════════════════════════════════════════════════════
- * AuthPromptDemo — 請 AI 加入登入功能（第 33 頁）
+ * AuthPromptDemo — 請 AI 加入登入功能（第 34 頁）
  *
- * 第 29 頁的答案自動帶過來（這裡也能改），再多一格 Client ID。
+ * 第 30 頁的答案自動帶過來（這裡也能改），再多一格 Client ID。
  * Client ID 本來就會出現在網頁上，貼進提示詞沒關係；格式不對就先不放進去 ——
  * 萬一學員貼成了「用戶端密碼」（client secret），它也不會跟著被複製出去。
  * 允許名單的 email 刻意不在這裡填：提示詞請 AI 寫 .env 之前先問。

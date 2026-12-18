@@ -172,7 +172,7 @@ src/
 ├── bonus-cloudflare/         # 加碼課「手把手帶你學會 Cloudflare」（2026-12-13）— public，series「加碼課」
 │   ├── shared/               # 兩份共用：kit.ts（Tone 對照表、按鈕、usePlayer/useTyper/useCopy）、kit-ui.tsx（Sticker、HexNum、TermWindow 深色終端機、OsSwitch…）、shot-carousel.tsx（截圖輪播）、os-store.ts（Mac／Windows 選擇存 localStorage，兩份簡報共用）、stickers/（來源簡報的貼紙 webp，不進 manifest、不墊 bg-paper）
 │   ├── 課前準備/              # 13 頁，不錄影的課前引導：Node.js（Mac 用 nvm，講師指定；Windows 用 winget）、Git＋gh 登入、驗證（自己貼輸出檢查／交給 AI 檢查，AI 那邊可勾選一次全包）、Cloudflare 註冊；每頁分 Mac／Windows；第 5–10 頁另有「自己一步一步裝／交給 AI 裝」切換（mode-store.ts，跨頁保留），提示詞全部集中在 prompts.ts。講師要求（2026-12-14）：每頁只說「做什麼、會看到什麼」不寫為什麼；提示詞只寫裝什麼與預期結果；按鈕上不放 emoji
-│   └── 手把手帶你學會 Cloudflare/  # 36 頁，合併六角內部教育訓練〈Cloudflare 入門〉＋〈D1、R2 與登入驗證〉（貼紙風→編輯風）；Google 登入改個人帳號（外部＋Worker 允許名單），GCP 截圖用個人帳號重拍；提示詞寫死 @cloudflare/vite-plugin@1
+│   └── 手把手帶你學會 Cloudflare/  # 37 頁，合併六角內部教育訓練〈Cloudflare 入門〉＋〈D1、R2 與登入驗證〉（貼紙風→編輯風）；Google 登入改個人帳號（外部＋Worker 允許名單），GCP 截圖用個人帳號重拍；提示詞寫死 @cloudflare/vite-plugin@1；2026-12-18 講師調整：第 21 頁改成複製給 AI 幫忙檢查工具的提示詞，第 24 頁新增「線上 Q&A」（demos-qa.tsx，Discord 發問要 @ 機器人，重點用紅框），原本 24–36 頁往後挪成 25–37
 └── showcase/版型示範/        # Reference deck (10 pages), internal-only; copy it to start a course
 ```
 

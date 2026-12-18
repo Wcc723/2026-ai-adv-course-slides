@@ -5,10 +5,10 @@ import { AuthMap } from './diagrams-auth';
 import type { AuthArrow, AuthNode, GateState } from './diagrams-auth';
 
 /* ══════════════════════════════════════════════════════════════
- * 〈手把手帶你學會 Cloudflare〉— 關於登入驗證（第 25、31 頁）
+ * 〈手把手帶你學會 Cloudflare〉— 關於登入驗證（第 26、32 頁）
  *
- *   AuthFlowDemo      第 25 頁：輸入網址之後，中間多了一道 Google 登入
- *   AuthFlowNextDemo  第 31 頁：同一頁再回來一次 —— 前端、Worker、D1 做好了，
+ *   AuthFlowDemo      第 26 頁：輸入網址之後，中間多了一道 Google 登入
+ *   AuthFlowNextDemo  第 32 頁：同一頁再回來一次 —— 前端、Worker、D1 做好了，
  *                     接下來就是把登入加上去（直接從「按下登入」那一拍開始）
  *
  * 左邊瀏覽器、右邊概念圖（./diagrams-auth 的 AuthMap）、底下一拍一句話。
@@ -44,7 +44,7 @@ import type { AuthArrow, AuthNode, GateState } from './diagrams-auth';
  *   Worker 的允許名單（email_verified ＋ email 在 ALLOWED_EMAILS）是唯一一道鎖。
  *   support.google.com/cloud/answer/15549945
  * - 這個流程只用 Client ID，沒有 client secret（GIS 的 initialize 設定裡沒有 secret 這一欄）。
- * - 被擋下時不寫狀態碼：第 33 頁的提示詞會請 AI 回狀態碼，但在這兩頁，
+ * - 被擋下時不寫狀態碼：第 34 頁的提示詞會請 AI 回狀態碼，但在這兩頁，
  *   對不寫程式的學員那只是多一個要解釋的數字。
  * - 團購訂餐、林小美、order.example、四筆團購都是虛構的；題材跟現場示範的
  *   group-order（團購訂餐）一致。瀏覽器裡的畫面是**示意**，Google 的登入視窗是照著
@@ -86,7 +86,7 @@ import type { AuthArrow, AuthNode, GateState } from './diagrams-auth';
  * ──────────────────────────────────────────────────────────────
  * 版面（bare 的 demo，根容器 `h-[800px] w-full max-w-[1820px]`）
  * ──────────────────────────────────────────────────────────────
- *   上    h-14（56）  身分（約 950）＋ 右邊第 25 頁是 OAuth 說明（約 550）、第 31 頁是進度條（約 590），
+ *   上    h-14（56）  身分（約 950）＋ 右邊第 26 頁是 OAuth 說明（約 550）、第 32 頁是進度條（約 590），
  *                      加上 gap 24 最寬約 1570，在 1820 − 200 = 1620 之內
  *   中    flex-1（668）左 860 瀏覽器 ＋ 右 936 概念圖
  *         瀏覽器內容區 = 668 − 框線 2 − 標題列 52 − 網址列 60 − p-6 48 = 506
@@ -230,7 +230,7 @@ const PERSON: Record<Who, Person> = {
   guest: PEOPLE[2],
 };
 
-/** 三個人開始不一樣的那一拍：第 3 拍（按下登入／直接要資料）。換身分、第 31 頁開場都從這裡 */
+/** 三個人開始不一樣的那一拍：第 3 拍（按下登入／直接要資料）。換身分、第 32 頁開場都從這裡 */
 const FORK_AT = 2;
 
 /* ══════════════════════════════════════════════════════════════
@@ -754,7 +754,7 @@ function LoginFirstScreen() {
 }
 
 /* ══════════════════════════════════════════════════════════════
- * 上方：換個身分 ＋ 右邊的說明（第 25 頁）或進度條（第 31 頁）
+ * 上方：換個身分 ＋ 右邊的說明（第 26 頁）或進度條（第 32 頁）
  * ══════════════════════════════════════════════════════════════ */
 
 function WhoPicker({ who, onPick }: { who: Who; onPick: (id: Who) => void }) {
@@ -782,7 +782,7 @@ function WhoPicker({ who, onPick }: { who: Who; onPick: (id: Who) => void }) {
   );
 }
 
-/** 第 25 頁：登入用 Google 的 OAuth */
+/** 第 26 頁：登入用 Google 的 OAuth */
 function OAuthNote() {
   return (
     <div className="flex h-14 shrink-0 items-center gap-3 rounded-full border border-line bg-panel pr-6 pl-1.5 whitespace-nowrap">
@@ -794,7 +794,7 @@ function OAuthNote() {
   );
 }
 
-/** 第 31 頁：做好的打勾，接下來要做的是墨色實心（不寫「下一步」，免得跟控制列的按鈕撞名） */
+/** 第 32 頁：做好的打勾，接下來要做的是墨色實心（不寫「下一步」，免得跟控制列的按鈕撞名） */
 function NextStrip() {
   const done = ['前端', 'Worker', 'D1'];
   return (
@@ -892,12 +892,12 @@ function AuthFlow({ next = false }: { next?: boolean }) {
   );
 }
 
-/** 第 25 頁：關於登入驗證 */
+/** 第 26 頁：關於登入驗證 */
 export function AuthFlowDemo() {
   return <AuthFlow />;
 }
 
-/** 第 31 頁：回到這頁，接下來加上登入 */
+/** 第 32 頁：回到這頁，接下來加上登入 */
 export function AuthFlowNextDemo() {
   return <AuthFlow next />;
 }

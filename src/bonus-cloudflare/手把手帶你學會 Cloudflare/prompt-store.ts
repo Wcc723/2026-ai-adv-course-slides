@@ -3,8 +3,8 @@ import { useSyncExternalStore } from 'react';
 /* ══════════════════════════════════════════════════════════════
  * 〈手把手帶你學會 Cloudflare〉— 兩頁提示詞產生器共用的答案
  *
- * 第 29 頁（DbPromptDemo）問三題：想做什麼、要不要放照片、加上登入後資料怎麼分。
- * 第 33 頁（AuthPromptDemo）接著用這三個答案寫「加入登入」的提示詞，再多一格 Client ID。
+ * 第 30 頁（DbPromptDemo）問三題：想做什麼、要不要放照片、加上登入後資料怎麼分。
+ * 第 34 頁（AuthPromptDemo）接著用這三個答案寫「加入登入」的提示詞，再多一格 Client ID。
  *
  * 存在 sessionStorage：翻頁、重新整理都還在；關掉分頁就清空，不會跟到下一次上課。
  * 不是元件，所以放 .ts（Fast Refresh 規定 .tsx 只能匯出元件）。
@@ -26,7 +26,7 @@ export interface PromptAnswers {
   photo: boolean | null;
   /** 資料怎麼分。null ＝ 還沒選，提示詞會請 AI 先問 */
   mode: DataMode | null;
-  /** 第 33 頁貼上的 Client ID（原樣保存，驗證在組提示詞時做） */
+  /** 第 34 頁貼上的 Client ID（原樣保存，驗證在組提示詞時做） */
   clientId: string;
 }
 
